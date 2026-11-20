@@ -75,6 +75,9 @@ Uploads are batched, retried with backoff and never block the agent. On a bad to
 without losing receipts. **Serverless:** `await recorder.flush()` before your function returns.
 **Long-running:** `await recorder.close()` on shutdown.
 
+Two complete agents that run offline, a support/refund agent and an accounts-payable agent, are in
+[`examples/`](examples/) (in the repository, not in the npm package).
+
 ## Verify
 
 Anyone can run this, without installing anything first (an auditor only needs Node.js):
