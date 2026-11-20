@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
-import { exportPublicKey, fileSink, httpSink, parseJsonl, readHead, verifyChain } from '../src/index.js';
+import { createRecorder, exportPublicKey, fileSink, httpSink, memorySink, parseJsonl, readHead, verifyChain } from '../src/index.js';
 import { makeChain, PRIVATE_KEY, readBody, startServer, tempDir } from './helpers.js';
 
 const PUB = exportPublicKey(PRIVATE_KEY);
@@ -205,7 +205,64 @@ test('httpSink keeps at most maxQueue receipts while offline, dropping the oldes
   assert.ok(errors.some((e) => e.code === 'queue_overflow'));
 });
 
+test('httpSink keeps batches under maxBatchBytes and splits again on 413, without losing a receipt', async () => {
+  const LIMIT = 200_000; // the server accepts less than the client was told
+  const seen = [];
+  let tooLarge = 0;
+  const server = await startServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const raw = Buffer.concat(chunks);
+    if (raw.length > LIMIT) {
+      tooLarge += 1;
+      res.statusCode = 413;
+      return res.end('too large');
+    }
+    const body = JSON.parse(raw.toString('utf8'));
+    seen.push(...body.receipts.map((r) => r.seq));
+    res.end(JSON.stringify({ accepted: body.receipts.length }));
+  });
+  try {
+    const errors = [];
+    const sink = httpSink({ url: server.url, token: 't', maxBatchBytes: 500_000, flushIntervalMs: 10_000, flushOnExit: false, onError: (e) => errors.push(e) });
+    const mem = memorySink();
+    const rec = createRecorder({ agentId: 'agt_test', privateKey: PRIVATE_KEY, sinks: [mem], stream: 'main', capture: 'full' });
+    for (let i = 0; i < 12; i++) await rec.record({ type: 'tool_call', name: 'big', input: { blob: 'x'.repeat(40_000), i } });
+    for (const r of mem.receipts) sink.write(r);
+    await sink.close();
+    assert.deepEqual(seen, Array.from({ length: 12 }, (_, i) => i), 'every receipt arrives once, in order');
+    assert.ok(tooLarge >= 1, 'the server did refuse a batch');
+    assert.equal(sink.stats.rejected, 0);
+    assert.equal(errors.length, 0);
+  } finally {
+    await server.close();
+  }
+});
+
+test('httpSink reports a single receipt the server refuses as too large and moves on', async () => {
+  const server = await startServer(async (req, res) => {
+    const body = await readBody(req);
+    if (body.receipts.some((r) => r.seq === 1)) {
+      res.statusCode = 413;
+      return res.end('too large');
+    }
+    res.end(JSON.stringify({ accepted: body.receipts.length }));
+  });
+  try {
+    const errors = [];
+    const sink = httpSink({ url: server.url, token: 't', flushIntervalMs: 10_000, flushOnExit: false, onError: (e) => errors.push(e) });
+    for (const r of await makeChain(3)) sink.write(r);
+    await sink.close();
+    assert.equal(sink.stats.rejected, 1);
+    assert.equal(sink.stats.sent, 2);
+    assert.equal(errors[0].code, 'receipt_too_large');
+  } finally {
+    await server.close();
+  }
+});
+
 test('httpSink option checks', () => {
+  assert.throws(() => httpSink({ url: 'https://example.com/x', token: 't', maxBatchBytes: 1000 }), /maxBatchBytes/);
   assert.throws(() => httpSink({ url: 'nope', token: 't' }), /valid url/);
   assert.throws(() => httpSink({ url: 'ftp://x', token: 't' }), /http/);
   assert.throws(() => httpSink({ url: 'http://example.com/x', token: 't' }), /https/);

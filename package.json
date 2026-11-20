@@ -1,6 +1,6 @@
 {
   "name": "@stackborder/receipts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Signed, tamper-evident receipts for every action an AI agent takes. Verifiable offline, mapped to AIUC-1 and EU AI Act record-keeping.",
   "keywords": [
     "ai-agents",

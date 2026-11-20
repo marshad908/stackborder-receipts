@@ -216,6 +216,8 @@ export declare function httpSink(options: {
   url: string;
   token: string;
   batchSize?: number;
+  /** Upper bound for one request body in bytes (default 900000, below the 1 MB server limit). Lowered automatically on HTTP 413. */
+  maxBatchBytes?: number;
   flushIntervalMs?: number;
   maxQueue?: number;
   timeoutMs?: number;

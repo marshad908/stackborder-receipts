@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.1 (unreleased)
+
+- `httpSink`: batches are also limited by size (`maxBatchBytes`, default 900 000 bytes), so receipts
+  with captured content stay under the server's 1 MB limit. If the server still answers 413, the batch is
+  sent again in smaller parts instead of being dropped. A single receipt the server refuses is reported
+  (`receipt_too_large`) and stays in any file sink.
+
+## 0.1.0 (2026-11-20)
 
 First version of receipt format v1.
 

@@ -149,6 +149,7 @@ Response `200`:
 
 - Uploading the same receipt again is harmless: it is counted as a duplicate.
 - `401`/`403`: wrong or revoked token; clients pause and keep the receipts.
+- `413`: the body is too large; clients send the same receipts again in smaller batches.
 - `408`, `429`, `5xx`: clients retry with exponential backoff (honouring `Retry-After`).
 - Other `4xx`: the batch as a whole is malformed; clients drop it and report.
 

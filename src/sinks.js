@@ -140,6 +140,7 @@ export function httpSink({
   url,
   token,
   batchSize = 100,
+  maxBatchBytes = 900_000,
   flushIntervalMs = 2000,
   maxQueue = 10_000,
   timeoutMs = 15_000,
@@ -163,8 +164,32 @@ export function httpSink({
   if (typeof token !== 'string' || !token.trim()) throw new TypeError('httpSink needs a token');
   if (typeof fetchImpl !== 'function') throw new TypeError('httpSink needs fetch (Node 18+)');
   if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500) throw new RangeError('batchSize must be 1-500');
+  if (!Number.isInteger(maxBatchBytes) || maxBatchBytes < 70_000) throw new RangeError('maxBatchBytes must be an integer of at least 70000 (one receipt can be 64 KiB)');
 
   const queue = [];
+  // Lowered when the server answers 413, so a smaller limit than ours is respected from then on.
+  let byteLimit = maxBatchBytes;
+  const sizes = new WeakMap();
+  const sizeOf = (r) => {
+    let n = sizes.get(r);
+    if (n === undefined) {
+      n = Buffer.byteLength(JSON.stringify(r)) + 1;
+      sizes.set(r, n);
+    }
+    return n;
+  };
+  /** Takes the next batch off the queue: at most batchSize receipts and byteLimit bytes, but always one. */
+  function takeBatch() {
+    let n = 0;
+    let bytes = 16; // {"receipts":[]}
+    while (n < queue.length && n < batchSize) {
+      const size = sizeOf(queue[n]);
+      if (n > 0 && bytes + size > byteLimit) break;
+      bytes += size;
+      n++;
+    }
+    return queue.splice(0, n);
+  }
   const stats = { sent: 0, accepted: 0, duplicates: 0, rejected: 0, dropped: 0, failedAttempts: 0 };
   let flushing = null;
   let paused = false;
@@ -217,6 +242,7 @@ export function httpSink({
         error = new ReceiptError('upload_failed', `upload failed: HTTP ${res.status} ${detail}`.trim());
         error.status = res.status;
         if (res.status === 401 || res.status === 403) return { pause: true, error };
+        if (res.status === 413) return { tooLarge: true, error };
         if (!(res.status === 408 || res.status === 429 || res.status >= 500)) return { drop: true, error };
       }
       stats.failedAttempts += 1;
@@ -234,8 +260,19 @@ export function httpSink({
     flushing = (async () => {
       try {
         while (queue.length && !paused) {
-          const batch = queue.splice(0, batchSize); // taken out, so overflow can never drop it mid-flight
+          const batch = takeBatch(); // taken out, so overflow can never drop it mid-flight
           const out = await sendBatch(batch);
+          if (out.tooLarge && batch.length > 1) {
+            // The server accepts less than we sent: send the same receipts again in smaller batches.
+            byteLimit = Math.max(1, Math.floor(batch.reduce((n, r) => n + sizeOf(r), 0) / 2));
+            queue.unshift(...batch);
+            continue;
+          }
+          if (out.tooLarge) {
+            stats.rejected += 1;
+            report(new ReceiptError('receipt_too_large', `server refused a single receipt as too large (seq ${batch[0]?.seq}); it remains in any file sink`));
+            continue;
+          }
           if (out.delivered) {
             const body = out.body ?? {};
             stats.sent += batch.length;
