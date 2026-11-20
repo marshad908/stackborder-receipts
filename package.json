@@ -1,0 +1,67 @@
+{
+  "name": "@stackborder/receipts",
+  "version": "0.1.0",
+  "description": "Signed, tamper-evident receipts for every action an AI agent takes. Verifiable offline, mapped to AIUC-1 and EU AI Act record-keeping.",
+  "keywords": [
+    "ai-agents",
+    "audit-trail",
+    "audit-log",
+    "tamper-evident",
+    "ed25519",
+    "merkle",
+    "ai-act",
+    "aiuc-1",
+    "iso-42001",
+    "compliance",
+    "mcp",
+    "llm"
+  ],
+  "author": "marshad908 (https://github.com/marshad908)",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "stackborder-receipts": "bin/stackborder-receipts.js"
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./test-vectors.json": "./test-vectors.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "SPEC.md",
+    "test-vectors.json",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "test:types": "tsc -p test/types/tsconfig.json",
+    "vectors": "node scripts/generate-vectors.js",
+    "prepublishOnly": "npm test && npm run test:types"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marshad908/stackborder-receipts.git"
+  },
+  "homepage": "https://github.com/marshad908/stackborder-receipts#readme",
+  "bugs": {
+    "url": "https://github.com/marshad908/stackborder-receipts/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

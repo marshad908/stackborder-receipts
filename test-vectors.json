@@ -1,0 +1,195 @@
+{
+  "description": "Test vectors for @stackborder/receipts format v1. All values are exact.",
+  "keys": {
+    "seedHex": "0c2b3dc016efab1c01ea6df33783ef8aff2f4dd7f7811e934198fdd65604fb8f",
+    "privateKey": "sbk_ed25519_DCs9wBbvqxwB6m3zN4Pviv8vTdf3gR6TQZj91lYE-48",
+    "publicKey": "ed25519:M7UDmbIxeVKeLjIoXAf3iCa_ZSYOx16IB1O8fGHVUg4",
+    "digestKey": "sbd_MHo3xx11qQX0wJ0CmOYXvrGZK8OYb_FIgYu4PMJnyW0"
+  },
+  "canonical": [
+    {
+      "input": {
+        "b": 2,
+        "a": 1,
+        "c": {
+          "z": true,
+          "y": null
+        }
+      },
+      "output": "{\"a\":1,\"b\":2,\"c\":{\"y\":null,\"z\":true}}"
+    },
+    {
+      "input": {
+        "numbers": [
+          1,
+          1.5,
+          0,
+          1e+21,
+          1e-7,
+          0.1,
+          100
+        ]
+      },
+      "output": "{\"numbers\":[1,1.5,0,1e+21,1e-7,0.1,100]}"
+    },
+    {
+      "input": {
+        "€": "euro",
+        "\r": "cr",
+        "a": "tab\there",
+        "\u0001": "ctl"
+      },
+      "output": "{\"\\u0001\":\"ctl\",\"\\r\":\"cr\",\"a\":\"tab\\there\",\"€\":\"euro\"}"
+    }
+  ],
+  "digests": [
+    {
+      "value": {
+        "order": 1001
+      },
+      "key": null,
+      "digest": "sha256:94e8453a56545d1816f66a529b4f00d604b4837aa51a2fb22c2a94dfa3e4d1d1"
+    },
+    {
+      "value": {
+        "order": 1001
+      },
+      "key": "sbd_MHo3xx11qQX0wJ0CmOYXvrGZK8OYb_FIgYu4PMJnyW0",
+      "digest": "hmac-sha256:84091e6d63e2ff7b0129ca3bf319b93a973abbc6e57f3bf2e637651a0e56337e"
+    },
+    {
+      "value": "yes",
+      "key": "sbd_MHo3xx11qQX0wJ0CmOYXvrGZK8OYb_FIgYu4PMJnyW0",
+      "digest": "hmac-sha256:96ada80fe7ab1be319303bd81f87e5801bb9d8402e37861366b7613a678001f6"
+    }
+  ],
+  "receipts": [
+    {
+      "receipt": {
+        "v": 1,
+        "agent_id": "agt_vectors",
+        "stream": "stream-1",
+        "seq": 0,
+        "ts": "2026-12-01T09:00:00.000Z",
+        "prev_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "action": {
+          "type": "model_call",
+          "name": "gpt-4o",
+          "phase": "event"
+        },
+        "input_digest": "hmac-sha256:7fdb2a5c18929e54f00e92857008937f171376816c5b7938acaeda69f1b961aa",
+        "output_digest": "hmac-sha256:d9530ee3d5ce73b98ca7a187133590ad583d0b730e07a2caae3184c5d1580057",
+        "hash": "sha256:85e16ebda21c32d93a1a506967c929cdad93299d3aa9da6dbf06361c9e844ebd",
+        "sig": "ed25519:y7LHnCwIpwy2F-WBlAofyj_3lFF-9hr1JhmQeypOzlj59RE0Be4Qz8XxFT_4ZisHOy-qToCpIln56F7i7VWbAw"
+      },
+      "canonicalUnsealed": "{\"action\":{\"name\":\"gpt-4o\",\"phase\":\"event\",\"type\":\"model_call\"},\"agent_id\":\"agt_vectors\",\"input_digest\":\"hmac-sha256:7fdb2a5c18929e54f00e92857008937f171376816c5b7938acaeda69f1b961aa\",\"output_digest\":\"hmac-sha256:d9530ee3d5ce73b98ca7a187133590ad583d0b730e07a2caae3184c5d1580057\",\"prev_hash\":\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"seq\":0,\"stream\":\"stream-1\",\"ts\":\"2026-12-01T09:00:00.000Z\",\"v\":1}",
+      "digestHex": "85e16ebda21c32d93a1a506967c929cdad93299d3aa9da6dbf06361c9e844ebd"
+    },
+    {
+      "receipt": {
+        "v": 1,
+        "agent_id": "agt_vectors",
+        "stream": "stream-1",
+        "seq": 1,
+        "ts": "2026-12-01T09:00:00.250Z",
+        "prev_hash": "sha256:85e16ebda21c32d93a1a506967c929cdad93299d3aa9da6dbf06361c9e844ebd",
+        "action": {
+          "type": "tool_call",
+          "name": "payments.refund",
+          "phase": "intent",
+          "target": "stripe"
+        },
+        "approver": {
+          "kind": "human",
+          "id": "user_42"
+        },
+        "input_digest": "hmac-sha256:5f7eafd94f517c1308cab264f0c7457458dbf8681972a084416fdd052e258c72",
+        "hash": "sha256:94ac6db979a68bf12de45b046e80683891c8a49a1c7d319315907496223bacb1",
+        "sig": "ed25519:xcvj0m5URDsvXGDaRh9kX5OkMyfFRNwzMDMzqqjPuQfE7vOGDe9MtEdASFVWNLL_UK2cy92dP8p4xryjNUW2AA"
+      },
+      "canonicalUnsealed": "{\"action\":{\"name\":\"payments.refund\",\"phase\":\"intent\",\"target\":\"stripe\",\"type\":\"tool_call\"},\"agent_id\":\"agt_vectors\",\"approver\":{\"id\":\"user_42\",\"kind\":\"human\"},\"input_digest\":\"hmac-sha256:5f7eafd94f517c1308cab264f0c7457458dbf8681972a084416fdd052e258c72\",\"prev_hash\":\"sha256:85e16ebda21c32d93a1a506967c929cdad93299d3aa9da6dbf06361c9e844ebd\",\"seq\":1,\"stream\":\"stream-1\",\"ts\":\"2026-12-01T09:00:00.250Z\",\"v\":1}",
+      "digestHex": "94ac6db979a68bf12de45b046e80683891c8a49a1c7d319315907496223bacb1"
+    },
+    {
+      "receipt": {
+        "v": 1,
+        "agent_id": "agt_vectors",
+        "stream": "stream-1",
+        "seq": 2,
+        "ts": "2026-12-01T09:00:01.500Z",
+        "prev_hash": "sha256:94ac6db979a68bf12de45b046e80683891c8a49a1c7d319315907496223bacb1",
+        "action": {
+          "type": "tool_call",
+          "name": "payments.refund",
+          "phase": "result",
+          "target": "stripe",
+          "ref": 1
+        },
+        "status": "ok",
+        "output_digest": "hmac-sha256:301a2b913ac8cf4ca74e14b70964be2d21ea690f53ae41d7bf3bd155717c7b0c",
+        "hash": "sha256:0024ade1aefd680cc702462395f0e752015459560a50ec533933809d0ddb875d",
+        "sig": "ed25519:vDdb2aT7QdsrlqKcOzCut1xlid4UePkLaC2TznNaUvDzBaHV6ttK5Xzukq5hBXvy2c6P3gqqiP5eNZXEaEXeBg"
+      },
+      "canonicalUnsealed": "{\"action\":{\"name\":\"payments.refund\",\"phase\":\"result\",\"ref\":1,\"target\":\"stripe\",\"type\":\"tool_call\"},\"agent_id\":\"agt_vectors\",\"output_digest\":\"hmac-sha256:301a2b913ac8cf4ca74e14b70964be2d21ea690f53ae41d7bf3bd155717c7b0c\",\"prev_hash\":\"sha256:94ac6db979a68bf12de45b046e80683891c8a49a1c7d319315907496223bacb1\",\"seq\":2,\"status\":\"ok\",\"stream\":\"stream-1\",\"ts\":\"2026-12-01T09:00:01.500Z\",\"v\":1}",
+      "digestHex": "0024ade1aefd680cc702462395f0e752015459560a50ec533933809d0ddb875d"
+    },
+    {
+      "receipt": {
+        "v": 1,
+        "agent_id": "agt_vectors",
+        "stream": "stream-1",
+        "seq": 3,
+        "ts": "2026-12-01T09:00:02.000Z",
+        "prev_hash": "sha256:0024ade1aefd680cc702462395f0e752015459560a50ec533933809d0ddb875d",
+        "action": {
+          "type": "decision",
+          "name": "close_ticket",
+          "phase": "event"
+        },
+        "session": "ticket-77",
+        "meta": {
+          "reason": "refunded",
+          "ünïcödé": "€"
+        },
+        "hash": "sha256:420603f913780b65008bd2bd2ac909a719e2f24333dd8ba2e6b5abef881fe79a",
+        "sig": "ed25519:AMXyCh6jYNLioQvhT9A7wCCKHeEgu6Zl1aIDwsF_GOsh1NKrvM9FRDITLZsQQgeJYZlFgX_KiFTA-9P4_9jrCg"
+      },
+      "canonicalUnsealed": "{\"action\":{\"name\":\"close_ticket\",\"phase\":\"event\",\"type\":\"decision\"},\"agent_id\":\"agt_vectors\",\"meta\":{\"reason\":\"refunded\",\"ünïcödé\":\"€\"},\"prev_hash\":\"sha256:0024ade1aefd680cc702462395f0e752015459560a50ec533933809d0ddb875d\",\"seq\":3,\"session\":\"ticket-77\",\"stream\":\"stream-1\",\"ts\":\"2026-12-01T09:00:02.000Z\",\"v\":1}",
+      "digestHex": "420603f913780b65008bd2bd2ac909a719e2f24333dd8ba2e6b5abef881fe79a"
+    },
+    {
+      "receipt": {
+        "v": 1,
+        "agent_id": "agt_vectors",
+        "stream": "stream-1",
+        "seq": 4,
+        "ts": "2026-12-02T00:00:00.000Z",
+        "prev_hash": "sha256:420603f913780b65008bd2bd2ac909a719e2f24333dd8ba2e6b5abef881fe79a",
+        "action": {
+          "type": "note",
+          "name": "next day",
+          "phase": "event"
+        },
+        "hash": "sha256:21eb5538840bd7e2ce981ac5cd6b3444547f98c72808f5e0f926beeaa0e4e2d5",
+        "sig": "ed25519:TrKUfgDPTQpJ4xrYCKIp1cpXZrG2Ybfw4cDKEAk_Zt6XQ5s5PlYiqa0HkdUfO3sF3uilw5VhZZ4JgUsNKzUsBA"
+      },
+      "canonicalUnsealed": "{\"action\":{\"name\":\"next day\",\"phase\":\"event\",\"type\":\"note\"},\"agent_id\":\"agt_vectors\",\"prev_hash\":\"sha256:420603f913780b65008bd2bd2ac909a719e2f24333dd8ba2e6b5abef881fe79a\",\"seq\":4,\"stream\":\"stream-1\",\"ts\":\"2026-12-02T00:00:00.000Z\",\"v\":1}",
+      "digestHex": "21eb5538840bd7e2ce981ac5cd6b3444547f98c72808f5e0f926beeaa0e4e2d5"
+    }
+  ],
+  "merkle": {
+    "day": "2026-12-01",
+    "hashes": [
+      "sha256:85e16ebda21c32d93a1a506967c929cdad93299d3aa9da6dbf06361c9e844ebd",
+      "sha256:94ac6db979a68bf12de45b046e80683891c8a49a1c7d319315907496223bacb1",
+      "sha256:0024ade1aefd680cc702462395f0e752015459560a50ec533933809d0ddb875d",
+      "sha256:420603f913780b65008bd2bd2ac909a719e2f24333dd8ba2e6b5abef881fe79a"
+    ],
+    "root": "sha256:e369f5085af457684fbf8115e985d465fb86715d60e16ae6837cb81c0dcea907",
+    "proofForIndex1": [
+      "sha256:ab095f2556fb64d3ba7013e0e221f5bbac9a2288a07fe1438022f36ff42943c8",
+      "sha256:be90a334a685a4edd4b5754203746b047e3e6c3c91fc6a9603cea7c7a6db1838"
+    ],
+    "emptyRoot": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

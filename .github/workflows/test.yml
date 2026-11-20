@@ -1,0 +1,87 @@
+# Runs on every push and pull request in the public package repository:
+# the tests on Linux, macOS and Windows with every supported Node.js version, then the packed
+# package is installed like a user would install it from npm and the CLI is run for real.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["20.10", "22.0", 22, 24] # oldest supported versions and the current ones
+    defaults:
+      run:
+        shell: bash # the same commands on every system (Windows runners include bash)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # The shell expands the glob, so this also works on Node 20 (which does not expand it itself).
+      - name: Unit tests
+        run: node --test test/*.test.js
+
+      - name: Test vectors are up to date
+        run: |
+          node scripts/generate-vectors.js
+          git diff --exit-code test-vectors.json
+
+      - name: Install the packed package like a user would
+        run: |
+          npm pack
+          npm install --global ./stackborder-receipts-*.tgz
+
+      - name: Record, verify, tamper, verify again
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          stackborder-receipts --version
+          stackborder-receipts keygen --dir keys
+          npm init -y > /dev/null
+          npm pkg set type=module
+          npm install "$GITHUB_WORKSPACE"/stackborder-receipts-*.tgz
+          cat > agent.mjs <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { createRecorder, fileSink, wrapTool } from '@stackborder/receipts';
+          const recorder = createRecorder({
+            agentId: 'ci-agent',
+            privateKey: readFileSync('keys/agent.key', 'utf8'),
+            digestKey: readFileSync('keys/digest.key', 'utf8').trim(),
+            sinks: [fileSink('receipts.jsonl')],
+          });
+          const refund = wrapTool(recorder, 'payments.refund', async ({ order }) => ({ refunded: order }));
+          for (let i = 0; i < 5; i++) await refund({ order: i });
+          await recorder.close();
+          JS
+          node agent.mjs
+          stackborder-receipts verify receipts.jsonl --pubkey keys/agent.pub
+          stackborder-receipts root receipts.jsonl
+          node -e "const fs=require('fs');const l=fs.readFileSync('receipts.jsonl','utf8').trim().split('\n');const r=JSON.parse(l[3]);r.action.name='changed';l[3]=JSON.stringify(r);fs.writeFileSync('tampered.jsonl',l.join('\n')+'\n')"
+          set +e
+          stackborder-receipts verify tampered.jsonl --pubkey keys/agent.pub
+          code=$?
+          set -e
+          if [ "$code" != "2" ]; then echo "tampering was not detected (exit $code)"; exit 1; fi
+
+  types:
+    name: TypeScript types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run test:types
