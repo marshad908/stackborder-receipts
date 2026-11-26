@@ -127,7 +127,10 @@ export async function readHead(filePath, { agentId } = {}) {
   }
 }
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms).unref?.());
+// Not unref'd: while an upload is retrying, the process must stay alive until it is done. An unref'd
+// timer let Node exit in the middle of `await recorder.close()` (exit code 13, receipts never sent).
+// The idle flush timer in httpSink stays unref'd, so a quiet agent does not keep the process running.
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Uploads receipts in batches to a Stackborder workspace (or any server that speaks the same

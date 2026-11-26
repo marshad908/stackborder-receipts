@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.2
+
+- `httpSink`: while an upload waits to retry, the process now stays alive. Before, Node could exit in the
+  middle of `await recorder.close()` (exit code 13, "unsettled top-level await") and the queued receipts were
+  never sent. The idle flush timer is still unref'd, so a quiet agent does not keep the process running.
+
+## 0.1.1
 
 - `httpSink`: batches are also limited by size (`maxBatchBytes`, default 900 000 bytes), so receipts
   with captured content stay under the server's 1 MB limit. If the server still answers 413, the batch is
